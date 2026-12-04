@@ -30,8 +30,19 @@ class EmergencyAlertService : Service() {
         const val ACTION_STOP_ALARM = "com.smartband.iotcare.STOP_ALARM"
         const val ACTION_UPDATE_BACKEND = "com.smartband.iotcare.UPDATE_BACKEND"
         const val EXTRA_BACKEND_URL = "backend_url"
+        @Volatile var activeAlertKind: String? = null
+        @Volatile var dismissedUntilMs: Long = 0L
+        @Volatile private var instance: EmergencyAlertService? = null
         private const val STATUS_CHANNEL = "smartband_status"
         private const val ALERT_CHANNEL = "smartband_emergency_v2"
+
+        fun forceStopAlarmNow() {
+            activeAlertKind = null
+            dismissedUntilMs = System.currentTimeMillis() + 30_000L
+            instance?.let { svc ->
+                svc.handler.post { svc.stopAlarm() }
+            }
+        }
     }
 
     private val handler = Handler(Looper.getMainLooper())
@@ -70,6 +81,7 @@ class EmergencyAlertService : Service() {
 
     override fun onCreate() {
         super.onCreate()
+        instance = this
         val notifications = getSystemService(NotificationManager::class.java)
         notifications.createNotificationChannel(NotificationChannel(STATUS_CHANNEL, "Kết nối Smartband", NotificationManager.IMPORTANCE_LOW))
         notifications.createNotificationChannel(NotificationChannel(ALERT_CHANNEL, "SOS và cảnh báo ngã", NotificationManager.IMPORTANCE_HIGH).apply {
@@ -98,6 +110,7 @@ class EmergencyAlertService : Service() {
     }
 
     private fun checkAlerts() {
+        if (System.currentTimeMillis() < dismissedUntilMs) return
         val backend = preferences.getString("backend_url", "http://172.11.103.28:8787") ?: return
         if (!backend.startsWith("http://") && !backend.startsWith("https://")) return
         val connection = try { URL("$backend/api/v1/alerts").openConnection() as HttpURLConnection } catch (_: Exception) { return }
@@ -146,15 +159,16 @@ class EmergencyAlertService : Service() {
             .setSmallIcon(android.R.drawable.ic_dialog_alert)
             .setContentTitle(title)
             .setContentText("Người thân gặp sự cố! Chạm để mở bản đồ & xử lý tức thì")
-            .setContentIntent(openAppIntent())
+            .setContentIntent(openAppIntent(kind))
             .setFullScreenIntent(fullScreenPendingIntent, true)
             .setCategory(NotificationCompat.CATEGORY_ALARM)
             .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
             .setPriority(NotificationCompat.PRIORITY_MAX)
             .setAutoCancel(false)
             .setOngoing(true)
-            .addAction(android.R.drawable.ic_lock_silent_mode_off, "Tắt chuông", stopAction)
+            .addAction(android.R.drawable.ic_lock_silent_mode_off, "Tắt chuông & rung", stopAction)
             .build())
+        activeAlertKind = kind
         isEmergencyRinging = true
         try {
             val audioManager = getSystemService(Context.AUDIO_SERVICE) as AudioManager
@@ -191,6 +205,8 @@ class EmergencyAlertService : Service() {
     }
 
     private fun stopAlarm() {
+        activeAlertKind = null
+        dismissedUntilMs = System.currentTimeMillis() + 30_000L
         isEmergencyRinging = false
         handler.removeCallbacks(volumeEnforcer)
         try {
@@ -204,19 +220,27 @@ class EmergencyAlertService : Service() {
                 previousMusicVolume = -1
             }
         } catch (_: Exception) {}
-        alarmPlayer?.run { stop(); release() }
+        runCatching { alarmPlayer?.stop() }
+        runCatching { alarmPlayer?.release() }
         alarmPlayer = null
         val vibrator = if (Build.VERSION.SDK_INT >= 31) getSystemService(VibratorManager::class.java).defaultVibrator
             else @Suppress("DEPRECATION") getSystemService(VIBRATOR_SERVICE) as Vibrator
-        vibrator.cancel()
-        getSystemService(NotificationManager::class.java).cancel(2)
+        runCatching { vibrator.cancel() }
+        runCatching { getSystemService(NotificationManager::class.java).cancel(2) }
     }
 
-    private fun openAppIntent(): PendingIntent = PendingIntent.getActivity(this, 1,
-        Intent(this, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP),
+    private fun openAppIntent(emergencyKind: String? = null): PendingIntent = PendingIntent.getActivity(this, 1,
+        Intent(this, MainActivity::class.java).apply {
+            addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_CLEAR_TOP)
+            if (emergencyKind != null) {
+                putExtra("is_emergency", true)
+                putExtra("alert_type", emergencyKind)
+            }
+        },
         PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
 
     override fun onDestroy() {
+        if (instance === this) instance = null
         polling = false
         handler.removeCallbacks(poll)
         worker.shutdownNow()

@@ -63,8 +63,11 @@ uint32_t lastSerialStatusMs = 0;
 uint32_t lastTelemetryMs = 0;
 uint8_t lastPage = 255;
 uint8_t lastCountdown = 255;
+uint32_t manualHoldUntilMs = 0;
+int8_t manualPage = -1;
 volatile bool datasetMode = false;
 volatile bool wifiProvisioned = false;
+volatile bool telemetryForceNow = false;
 uint32_t alertEventMs = 0;
 char datasetLabel[Config::DATASET_LABEL_MAX_LEN + 1] = "normal";
 String serialBuffer;
@@ -77,11 +80,24 @@ class WifiProvisionCallbacks : public NimBLECharacteristicCallbacks {
     if (json["screen"].is<JsonObject>()) {
       Preferences preferences;
       if (!preferences.begin("smartband", false)) return;
-      preferences.putString("screen1", (const char*) (json["screen"]["line1"] | ""));
-      preferences.putString("screen2", (const char*) (json["screen"]["line2"] | ""));
-      preferences.putString("screen3", (const char*) (json["screen"]["line3"] | ""));
+      const char* l1 = json["screen"]["line1"] | "";
+      const char* l2 = json["screen"]["line2"] | "";
+      const char* l3 = json["screen"]["line3"] | "";
+      preferences.putString("screen1", TextUtils::removeDiacritics(l1).c_str());
+      preferences.putString("screen2", TextUtils::removeDiacritics(l2).c_str());
+      preferences.putString("screen3", TextUtils::removeDiacritics(l3).c_str());
       preferences.end();
-      wifiProvisioned = true;
+      manualPage = 4;
+      manualHoldUntilMs = millis() + 30000;
+      lastPage = 255;
+      Serial.println("[BLE] Custom screen updated & activated on OLED for 30s");
+      return;
+    }
+    if (json["page"].is<int>()) {
+      manualPage = json["page"].as<int>();
+      manualHoldUntilMs = millis() + 30000;
+      lastPage = 255;
+      Serial.printf("[BLE] Active page switched to %d\n", manualPage);
       return;
     }
     if (json["medical"].is<JsonObject>()) {
@@ -215,9 +231,9 @@ void enterState(SystemState next) {
   lastDisplayMs = 0;
   if (state == SystemState::Normal || state == SystemState::Recovery) {
     buzzerManager.setMode(BuzzerMode::Off);
-    setCpuFrequencyMhz(80); // Tiết kiệm pin tối đa khi bình thường
+    setCpuFrequencyMhz(240);
   } else {
-    setCpuFrequencyMhz(240); // Tăng tốc 240MHz khi chấn động hoặc khẩn cấp
+    setCpuFrequencyMhz(240);
   }
   if (state == SystemState::UserConfirmation) {
     confirmationStartMs = millis();
@@ -228,7 +244,7 @@ void enterState(SystemState next) {
   }
   if (state == SystemState::Emergency || state == SystemState::Sos) {
     alertEventMs = millis();
-    lastTelemetryMs = millis() - Config::TELEMETRY_INTERVAL_MS;
+    telemetryForceNow = true;
     buzzerManager.setMode(BuzzerMode::Emergency);
     if (state == SystemState::Sos) displayManager.showSos();
     else displayManager.showEmergency(crashDetector.movementResumed());
@@ -315,7 +331,8 @@ const char* weatherCondition(int code) {
 }
 
 void postTelemetry(uint32_t now, const SharedData& data) {
-  if (now - lastTelemetryMs < Config::TELEMETRY_INTERVAL_MS || WiFi.status() != WL_CONNECTED) return;
+  if ((!telemetryForceNow && now - lastTelemetryMs < Config::TELEMETRY_INTERVAL_MS) || WiFi.status() != WL_CONNECTED) return;
+  telemetryForceNow = false;
   lastTelemetryMs = now;
   JsonDocument json;
   json["device_id"] = Config::DEVICE_ID;
@@ -467,6 +484,10 @@ void updateStateMachine(uint32_t now, const MotionSample& sample, const AiPredic
       if (crashDetector.shouldStartAnalysis(sample, prediction, heart)) {
         crashDetector.beginAnalysis(sample, prediction, heart);
         enterState(SystemState::PossibleImpact);
+      } else if (crashDetector.checkRestingCardiacCrisis(now, sample, heart)) {
+        evidence = crashDetector.evidence();
+        Serial.printf("[ALERT] Resting cardiac/stroke crisis! HR=%.0f SpO2=%.0f%%\n", evidence.heartRateBpm, evidence.spo2Percent);
+        enterState(SystemState::UserConfirmation);
       }
       break;
     case SystemState::PossibleImpact:
@@ -502,31 +523,30 @@ void updateStateMachine(uint32_t now, const MotionSample& sample, const AiPredic
   }
 }
 
-uint32_t manualHoldUntilMs = 0;
-int8_t manualPage = -1;
-
 void showNormalPages(uint32_t now, const SharedData& data) {
-  // Chu kỳ 4 màn hình riêng biệt (Mỗi trang 7 giây = 28 giây / vòng lặp):
-  // 0 -> 7s  : Trang 0 (Đồng hồ to, Ngày tháng, Nhiệt độ & Thời tiết)
-  // 7 -> 14s : Trang 1 (Sức khỏe & AI: Nhóm máu, Nhịp tim, SpO2, AI cử động)
-  // 14 -> 21s: Trang 2 (MÀN HÌNH ĐỊNH VỊ GPS RIÊNG: Vệ tinh, Vĩ độ, Kinh độ, HDOP, Độ cao, Tốc độ, Gói tin NMEA)
-  // 21 -> 28s: Trang 3 (MÃ QR CỨU HỘ Y TẾ - Quét trực tiếp thông tin cấp cứu & SĐT người thân)
+  // Chu kỳ các màn hình riêng biệt:
+  // Trang 0 (Đồng hồ to, Ngày tháng, Nhiệt độ & Thời tiết)
+  // Trang 1 (Sức khỏe & AI: Nhịp tim, SpO2, AI cử động)
+  // Trang 2 (MÀN HÌNH ĐỊNH VỊ GPS RIÊNG: Vệ tinh, Vĩ độ, Kinh độ, HDOP, Độ cao, Tốc độ, Gói tin NMEA)
+  // Trang 3 (MÃ QR CỨU HỘ Y TẾ - Quét trực tiếp thông tin cấp cứu & SĐT người thân)
+  // Trang 4 (MÀN HÌNH TÙY BIẾN TỪ APP - nếu có cấu hình)
+  Preferences screenPreferences;
+  screenPreferences.begin("smartband", true);
+  const String custom1 = screenPreferences.getString("screen1", "");
+  const String custom2 = screenPreferences.getString("screen2", "");
+  const String custom3 = screenPreferences.getString("screen3", "");
+  screenPreferences.end();
+  const bool hasCustom = custom1.length() > 0 || custom2.length() > 0 || custom3.length() > 0;
+  const uint8_t totalPages = hasCustom ? 5 : 4;
+
   uint8_t page = 0;
   if (now < manualHoldUntilMs && manualPage >= 0) {
-    page = static_cast<uint8_t>(manualPage);
+    page = static_cast<uint8_t>(manualPage % totalPages);
   } else {
     manualPage = -1;
-    const uint32_t cycleMs = 28000;
+    const uint32_t cycleMs = 7000 * totalPages;
     const uint32_t cyclePos = now % cycleMs;
-    if (cyclePos < 7000) {
-      page = 0;
-    } else if (cyclePos < 14000) {
-      page = 1;
-    } else if (cyclePos < 21000) {
-      page = 2;
-    } else {
-      page = 3;
-    }
+    page = static_cast<uint8_t>(cyclePos / 7000);
   }
 
   if (page == lastPage && now - lastDisplayMs < Config::DISPLAY_REFRESH_MS) return;
@@ -552,6 +572,8 @@ void showNormalPages(uint32_t now, const SharedData& data) {
     const String blood = preferences.getString("med_blood", "O+");
     preferences.end();
     displayManager.showEmergencyMedicalQr(qrUrl.c_str(), data.heart, phone.c_str(), blood.c_str());
+  } else if (page == 4 && hasCustom) {
+    displayManager.showCustom(custom1.c_str(), custom2.c_str(), custom3.c_str());
   }
 }
 
@@ -647,6 +669,16 @@ void setup() {
   xTaskCreatePinnedToCore(gpsTask, "GPS", 4096, nullptr, 2, nullptr, 0);
   xTaskCreatePinnedToCore(weatherTask, "WEATHER", 8192, nullptr, 1, nullptr, 0);
   xTaskCreatePinnedToCore(heartTask, "MAX30100", 4096, nullptr, 1, nullptr, 0);
+  xTaskCreatePinnedToCore([](void*) {
+    for (;;) {
+      SharedData d;
+      xSemaphoreTake(dataMutex, portMAX_DELAY);
+      d = sharedData;
+      xSemaphoreGive(dataMutex);
+      postTelemetry(millis(), d);
+      vTaskDelay(pdMS_TO_TICKS(100));
+    }
+  }, "TELEMETRY", 8192, nullptr, 1, nullptr, 0);
   Serial.println("[BOOT] TASKS READY");
 }
 
@@ -664,14 +696,21 @@ void loop() {
       crashDetector.reset();
       enterState(SystemState::Recovery);
       Serial.println("[SOS] Alarm stopped by short press; AI status continues in telemetry");
-    } else if (state == SystemState::Normal) {
+    } else if (state == SystemState::Normal || state == SystemState::PossibleImpact || state == SystemState::Analyzing) {
+      Preferences screenPreferences;
+      screenPreferences.begin("smartband", true);
+      const bool hasCustom = screenPreferences.getString("screen1", "").length() > 0;
+      screenPreferences.end();
+      const uint8_t totalPages = hasCustom ? 5 : 4;
       if (manualPage < 0) {
-        manualPage = 2; // Bấm 1 lần: Mở và GIỮ màn hình GPS 25 giây để theo dõi định vị!
+        const uint8_t current = (lastPage < totalPages) ? lastPage : 0;
+        manualPage = (current + 1) % totalPages;
       } else {
-        manualPage = (manualPage + 1) % 4; // Bấm tiếp: Chuyển trang thủ công (GPS -> QR -> Đồng hồ -> Sức khỏe)
+        manualPage = (manualPage + 1) % totalPages;
       }
       manualHoldUntilMs = now + 25000;
       lastPage = 255;
+      lastDisplayMs = 0;
     }
   }
   if (buttonManager.wasHeld()) {
@@ -698,7 +737,6 @@ void loop() {
     updateStateMachine(now, data.sample, data.prediction, data.heart);
   }
   updateDisplay(now, data);
-  postTelemetry(now, data);
   printFullStatus(now, data);
   delay(1);
 }

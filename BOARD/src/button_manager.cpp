@@ -34,7 +34,7 @@ void ButtonManager::update(uint32_t nowMs) {
       pressedEvent_ = true;
     }
   }
-  if (stablePressed_ && !holdFired_ && nowMs - pressedAtMs_ >= 2000) {
+  if (stablePressed_ && !holdFired_ && nowMs - pressedAtMs_ >= 1000) {
     heldEvent_ = true;
     holdFired_ = true;
     pressedEvent_ = false;

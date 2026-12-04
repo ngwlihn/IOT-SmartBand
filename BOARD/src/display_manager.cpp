@@ -184,9 +184,21 @@ void DisplayManager::showHealthStatus(const HeartData& heart, const AiPrediction
 
 void DisplayManager::showCustom(const char* line1, const char* line2, const char* line3) {
   reset();
-  center(line1, 2, 1);
-  center(line2, 24, 2);
-  center(line3, 52, 1);
+  if (line1 && line1[0]) {
+    center(line1, 2, 1);
+    display.drawFastHLine(4, 13, 120, SSD1306_WHITE);
+  }
+  if (line2 && line2[0]) {
+    if (strlen(line2) <= 10) {
+      center(line2, 22, 2);
+    } else {
+      center(line2, 24, 1);
+    }
+  }
+  if (line3 && line3[0]) {
+    display.drawFastHLine(4, 49, 120, SSD1306_WHITE);
+    center(line3, 53, 1);
+  }
   if (available_) display.display();
 }
 

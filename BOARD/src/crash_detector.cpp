@@ -24,6 +24,7 @@ void CrashDetector::reset() {
   cardiacCrisis_ = false;
   normalHeartConfirmed_ = false;
   fingerDetected_ = true;
+  restingCrisisStartMs_ = 0;
 
   impactSpikeCount_ = 0;
   previousSampleHigh_ = false;
@@ -61,6 +62,47 @@ bool CrashDetector::shouldStartAnalysis(const MotionSample& sample, const AiPred
     if (cardiacAnomaly && sample.linearAccelerationG >= 1.35f) {
       return true;
     }
+  }
+
+  return false;
+}
+
+bool CrashDetector::checkRestingCardiacCrisis(uint32_t nowMs, const MotionSample& sample, const HeartData& heart) {
+  if (!heart.sensorAvailable || !heart.fingerDetected || !heart.valid) {
+    restingCrisisStartMs_ = 0;
+    return false;
+  }
+
+  // Chỉ kích hoạt nhánh đột quỵ/ngưng thở khi đang nằm yên hoặc ngủ (không có vận động mạnh)
+  const bool isResting = (sample.linearAccelerationG <= Config::INACTIVITY_LINEAR_G) &&
+                         (sample.gyroMagnitudeDps <= Config::INACTIVITY_GYRO_DPS);
+  if (!isResting) {
+    restingCrisisStartMs_ = 0;
+    return false;
+  }
+
+  const bool severeAnomaly = (heart.heartRateBpm <= Config::CARDIAC_BRADYCARDIA_BPM) ||
+                             (heart.spo2Percent <= Config::CARDIAC_HYPOXIA_SPO2) ||
+                             (heart.heartRateBpm >= Config::CARDIAC_RESTING_TACHYCARDIA_BPM);
+  if (!severeAnomaly) {
+    restingCrisisStartMs_ = 0;
+    return false;
+  }
+
+  if (restingCrisisStartMs_ == 0) {
+    restingCrisisStartMs_ = nowMs;
+    return false;
+  }
+
+  if (nowMs - restingCrisisStartMs_ >= Config::RESTING_CARDIAC_CRISIS_MS) {
+    heartRateAtFall_ = heart.heartRateBpm;
+    spo2AtFall_ = heart.spo2Percent;
+    cardiacCrisis_ = true;
+    normalHeartConfirmed_ = false;
+    fingerDetected_ = true;
+    currentFallType_ = "FALL_CARDIAC";
+    restingCrisisStartMs_ = 0;
+    return true;
   }
 
   return false;

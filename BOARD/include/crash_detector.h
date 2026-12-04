@@ -27,6 +27,7 @@ class CrashDetector {
  public:
   void reset();
   bool shouldStartAnalysis(const MotionSample& sample, const AiPrediction& prediction, const HeartData& heart) const;
+  bool checkRestingCardiacCrisis(uint32_t nowMs, const MotionSample& sample, const HeartData& heart);
   void beginAnalysis(const MotionSample& sample, const AiPrediction& prediction, const HeartData& heart);
   void updateAnalysis(const MotionSample& sample, const AiPrediction& prediction, const HeartData& heart);
   void updateConfirmation(const MotionSample& sample, const HeartData& heart);
@@ -58,6 +59,7 @@ class CrashDetector {
   bool cardiacCrisis_ = false;
   bool normalHeartConfirmed_ = false;
   bool fingerDetected_ = true;
+  uint32_t restingCrisisStartMs_ = 0;
 
   // Bộ lọc chống rung lắc liên tục (Shake rejection via oscillation & reversal count)
   uint8_t impactSpikeCount_ = 0;

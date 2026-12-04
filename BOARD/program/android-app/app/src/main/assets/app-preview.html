@@ -4,14 +4,15 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>Tận Tâm - Gửi Trọn Quan Tâm Đến Cha Mẹ v1.0 (Galaxy Note 10+)</title>
-  <script src="https://cdn.tailwindcss.com"></script>
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
-  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="vendor/tailwindcss.js"></script>
+  <link rel="stylesheet" href="vendor/css/all.min.css">
+  <link rel="stylesheet" href="vendor/leaflet.css" />
+  <script src="vendor/leaflet.js"></script>
+  <script src="vendor/qrcode.min.js"></script>
   <style>
-    @import url('https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:ital,wght@0,400;0,500;0,600;0,700;0,800;0,900;1,400;1,700&family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@500;700&display=swap');
+    .hidden { display: none !important; }
     body {
-      font-family: 'Be Vietnam Pro', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
       background: radial-gradient(circle at 50% 20%, #eff6ff, #e2e8f0, #cbd5e1);
     }
     .font-mono { font-family: 'JetBrains Mono', monospace; }
@@ -168,7 +169,7 @@
         <div id="slidesTrack" class="flex h-full w-[300%] transition-transform duration-300 ease-out" style="transform: translateX(0%);">
           <!-- Slide 0: Té ngã -->
           <div class="w-1/3 h-full relative shrink-0">
-            <img src="https://images.unsplash.com/photo-1576765608535-5f04d1e3f289?w=700&auto=format&fit=crop&q=80" alt="Bảo vệ người thân 24/7" draggable="false" class="w-full h-full object-cover pointer-events-none select-none">
+            <img src="vendor/onboard1.jpg" alt="Bảo vệ người thân 24/7" draggable="false" class="w-full h-full object-cover pointer-events-none select-none">
             <div class="absolute inset-0 bg-gradient-to-t from-slate-950/85 via-slate-900/20 to-slate-900/35 pointer-events-none"></div>
             <div class="absolute top-3.5 left-3.5 pointer-events-none">
               <span class="px-3 py-1 rounded-full bg-white/95 backdrop-blur-md text-slate-900 text-[11px] font-black shadow-md border border-white/40 flex items-center gap-1.5">
@@ -194,7 +195,7 @@
 
           <!-- Slide 1: Thiết kế vòng đeo -->
           <div class="w-1/3 h-full relative shrink-0">
-            <img src="https://images.unsplash.com/photo-1579586337278-3befd40fd17a?w=700&auto=format&fit=crop&q=80" alt="Thiết kế cho người lớn tuổi" draggable="false" class="w-full h-full object-cover pointer-events-none select-none">
+            <img src="vendor/onboard2.jpg" alt="Thiết kế cho người lớn tuổi" draggable="false" class="w-full h-full object-cover pointer-events-none select-none">
             <div class="absolute inset-0 bg-gradient-to-t from-slate-950/85 via-slate-900/20 to-slate-900/35 pointer-events-none"></div>
             <div class="absolute top-3.5 left-3.5 pointer-events-none">
               <span class="px-3 py-1 rounded-full bg-white/95 backdrop-blur-md text-slate-900 text-[11px] font-black shadow-md border border-white/40 flex items-center gap-1.5">
@@ -613,7 +614,7 @@
       <div class="px-4 py-2.5 bg-white border-b border-slate-200/80 flex items-center justify-between shadow-2xs">
         <div class="flex items-center gap-2.5 min-w-0">
           <div class="relative group cursor-pointer shrink-0" onclick="triggerAvatarUpload()" title="Bấm vào ảnh để thay đổi ảnh đại diện">
-            <img id="appUserAvatar" src="https://images.unsplash.com/photo-1544005313-94ddf0286df2?w=150&auto=format&fit=crop&q=80" alt="Avatar" class="w-8 h-8 rounded-full object-cover border border-blue-500/50 shadow-xs group-hover:ring-2 group-hover:ring-blue-500 transition">
+            <img id="appUserAvatar" src="vendor/default-avatar.jpg" alt="Avatar" class="w-8 h-8 rounded-full object-cover border border-blue-500/50 shadow-xs group-hover:ring-2 group-hover:ring-blue-500 transition">
             <div class="absolute inset-0 rounded-full bg-slate-950/40 flex items-center justify-center opacity-0 group-hover:opacity-100 transition text-white text-[10px]">
               <i class="fa-solid fa-camera"></i>
             </div>
@@ -716,6 +717,30 @@
     <!-- Native Android One UI Toast Popup (Inside phone) -->
     <div id="androidToast" class="absolute bottom-12 left-1/2 -translate-x-1/2 px-4 py-2 rounded-full bg-slate-900/90 text-white text-xs font-semibold shadow-xl opacity-0 pointer-events-none transition-opacity duration-200 z-50 text-center whitespace-nowrap">
       Không có ứng dụng nào khác đang chạy
+    </div>
+  </div>
+
+  <!-- Global Emergency Alarm Popup (Hiển thị trên mọi màn hình khi có chuông & rung) -->
+  <div id="globalEmergencyModal" class="fixed inset-0 bg-red-950/80 backdrop-blur-sm z-[90] flex items-center justify-center p-4 hidden">
+    <div class="bg-white rounded-3xl max-w-sm w-full p-5 shadow-2xl border-2 border-red-500 space-y-4 text-center">
+      <div class="w-16 h-16 rounded-full bg-red-100 text-red-600 flex items-center justify-center text-3xl mx-auto animate-bounce border-2 border-red-300">
+        <i class="fa-solid fa-bell"></i>
+      </div>
+      <div class="space-y-1">
+        <span class="inline-block px-3 py-0.5 rounded-full bg-red-600 text-white text-[10px] font-black tracking-wider uppercase animate-pulse">CẢNH BÁO KHẨN CẤP</span>
+        <h3 id="globalEmergencyTitle" class="text-lg font-black text-slate-900">Phát hiện sự cố từ Smartband!</h3>
+        <p id="globalEmergencyDesc" class="text-xs text-slate-600 font-medium leading-relaxed">Người thân vừa bấm SOS hoặc có dấu hiệu té ngã. Hãy kiểm tra vị trí và liên hệ ngay.</p>
+      </div>
+      <div class="space-y-2.5 pt-1">
+        <button onclick="dismissFallAlarmPermanently()" class="w-full py-3.5 px-4 rounded-2xl bg-red-600 hover:bg-red-700 text-white font-black text-sm shadow-lg shadow-red-600/30 active:scale-95 transition flex items-center justify-center gap-2 cursor-pointer">
+          <i class="fa-solid fa-bell-slash"></i>
+          <span>ĐÃ NHẬN THÔNG TIN · TẮT CHUÔNG & RUNG</span>
+        </button>
+        <button onclick="snoozeFallAlarm(120)" class="w-full py-2.5 px-4 rounded-2xl bg-amber-100 hover:bg-amber-200 text-amber-900 font-bold text-xs active:scale-95 transition flex items-center justify-center gap-1.5 cursor-pointer">
+          <i class="fa-solid fa-clock"></i>
+          <span>Tắt tạm 2 phút (nhắc lại sau)</span>
+        </button>
+      </div>
     </div>
   </div>
 
@@ -907,15 +932,15 @@
 
   <!-- MODAL: ADD CUSTOM HARDWARE-LINKED SCREEN FOR WRISTBAND -->
   <div id="addScreenModal" class="fixed inset-0 bg-slate-950/60 backdrop-blur-xs z-50 flex items-end sm:items-center justify-center p-3 hidden animate-in fade-in duration-200">
-    <div class="bg-white w-full max-w-md rounded-3xl p-4 shadow-2xl border border-slate-200 space-y-3.5 max-h-[90vh] overflow-y-auto">
+    <div class="bg-white w-full max-w-md rounded-3xl p-4 shadow-2xl border border-slate-200 space-y-3.5 max-h-[92vh] overflow-y-auto">
       <div class="flex items-center justify-between border-b border-slate-100 pb-2.5">
         <div class="flex items-center gap-2">
-          <div class="w-8 h-8 rounded-xl bg-blue-100 text-blue-600 flex items-center justify-center text-sm font-black">
-            <i class="fa-solid fa-microchip"></i>
+          <div class="w-8 h-8 rounded-xl bg-blue-100 text-blue-600 flex items-center justify-center text-sm font-black shadow-2xs">
+            <i class="fa-solid fa-wand-magic-sparkles"></i>
           </div>
           <div>
-            <h3 class="text-sm font-black text-slate-900 leading-tight">Thêm Màn Hình Smartband</h3>
-            <p class="text-[10px] text-slate-500">Mô phỏng màn hình đồng hồ Smartband trực tiếp</p>
+            <h3 class="text-sm font-black text-slate-900 leading-tight">Tùy Biến Màn Hình Vòng Tay</h3>
+            <p class="text-[10px] text-slate-500">Đơn giản, dễ dùng · Nạp ngay qua Bluetooth</p>
           </div>
         </div>
         <button onclick="closeAddScreenModal()" class="w-7 h-7 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-500 flex items-center justify-center text-xs transition cursor-pointer">
@@ -923,66 +948,83 @@
         </button>
       </div>
 
-      <!-- Live Mini 128x64 OLED Preview inside modal -->
-      <div class="p-2.5 bg-slate-900 rounded-2xl flex flex-col items-center">
-        <span class="text-[9px] font-bold text-slate-400 uppercase tracking-wider mb-1 flex items-center gap-1">
+      <!-- Live 128x64 OLED Simulation Preview -->
+      <div class="p-2.5 bg-slate-950 rounded-2xl flex flex-col items-center shadow-inner">
+        <span class="text-[9px] font-bold text-slate-400 uppercase tracking-wider mb-1 flex items-center gap-1.5">
           <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
-          Xem trước màn hình vòng tay (128x64)
+          <span>Xem trước màn hình Vòng tay (128x64)</span>
         </span>
-        <div class="bg-white rounded-[10px] border border-slate-300 w-[220px] h-[85px] p-1.5 flex flex-col justify-between font-mono text-center shadow-inner">
-          <div id="modalPreviewLine1" class="font-bold text-[10px] text-slate-800 tracking-wider truncate border-b border-slate-200 pb-0.5">SPO2 & HEART RATE</div>
-          <div id="modalPreviewLine2" class="font-black text-base text-slate-900 tracking-widest truncate my-0.5">98%  82 BPM</div>
-          <div id="modalPreviewLine3" class="font-bold text-[9px] text-slate-600 tracking-wide truncate">TRANG THAI: ON DINH</div>
+        <div class="bg-slate-900 rounded-[10px] border-2 border-slate-700 w-[230px] h-[92px] p-2 flex flex-col justify-between font-mono text-center shadow-md relative overflow-hidden">
+          <div id="modalPreviewLine1" class="font-bold text-[10px] text-white tracking-wider truncate border-b border-slate-600 pb-0.5 uppercase">NHAC NHO</div>
+          <div id="modalPreviewLine2" class="font-black text-base text-yellow-300 tracking-wider truncate my-auto">UONG THUOC 20:00</div>
+          <div id="modalPreviewLine3" class="font-bold text-[9px] text-cyan-300 tracking-wide truncate border-t border-slate-700 pt-0.5">UONG SAU KHI AN</div>
         </div>
       </div>
 
-      <!-- Form Settings -->
-      <div class="space-y-2.5 text-xs">
-        <div>
-          <label class="block text-[11px] font-bold text-slate-700 mb-1">Loại cảm biến & Chức năng</label>
-          <select id="newScreenPreset" onchange="handleHardwarePresetChange()" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold text-slate-900 focus:outline-none focus:border-blue-600 transition">
-            <option value="imu_mpu6050">Cảm biến Chuyển Động & Thăng Bằng (AI Thông Minh)</option>
-            <option value="gps_neo6m">Định Vị Vệ Tinh GPS Trực Tiếp (Bản Đồ Live)</option>
-            <option value="button_buzzer">Nút Khẩn Cấp SOS & Chuông Cứu Hộ Gia Đình</option>
-            <option value="weather_wifi">Thời Tiết & Nhiệt Độ Môi Trường Xung Quanh</option>
-            <option value="battery_adc">Quản Lý Năng Lượng & Dung Lượng Pin Vòng Đeo</option>
-            <option value="custom_text">Thông báo / Lời nhắc thuốc tùy biến từ con cái</option>
-          </select>
-        </div>
-
-        <div>
-          <label class="block text-[11px] font-bold text-slate-700 mb-1">Tên màn hình hiển thị trong ứng dụng</label>
-          <input type="text" id="newScreenTitle" placeholder="Ví dụ: Đo Thân nhiệt Tự Động" class="w-full px-3 py-1.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold text-slate-900 focus:outline-none focus:border-blue-600 transition">
-        </div>
-
-        <div class="p-2 bg-blue-50/70 border border-blue-200/80 rounded-xl text-[10px] text-blue-800 flex items-center gap-1.5 font-medium">
-          <i class="fa-solid fa-circle-info text-blue-600 shrink-0"></i>
-          <span id="hardwareInterfaceBadge">Kết nối Smartband: Tự động đồng bộ thời gian thực</span>
-        </div>
-
-        <div class="grid grid-cols-1 gap-2 pt-1">
-          <div>
-            <label class="block text-[10px] font-bold text-slate-600 mb-0.5">Dòng 1: Tiêu đề OLED (Font 1)</label>
-            <input type="text" id="newScreenLine1" oninput="updateModalOledPreview()" maxlength="18" placeholder="Tiêu đề trên OLED" class="w-full px-3 py-1.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-mono font-semibold text-slate-900 focus:outline-none focus:border-blue-600">
-          </div>
-          <div>
-            <label class="block text-[10px] font-bold text-slate-600 mb-0.5">Dòng 2: Thông số chính (Font lớn trung tâm)</label>
-            <input type="text" id="newScreenLine2" oninput="updateModalOledPreview()" maxlength="16" placeholder="Thông số lớn trung tâm" class="w-full px-3 py-1.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-mono font-bold text-slate-900 focus:outline-none focus:border-blue-600">
-          </div>
-          <div>
-            <label class="block text-[10px] font-bold text-slate-600 mb-0.5">Dòng 3: Trạng thái phụ / Đơn vị</label>
-            <input type="text" id="newScreenLine3" oninput="updateModalOledPreview()" maxlength="20" placeholder="Trạng thái hoặc đơn vị" class="w-full px-3 py-1.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-mono font-semibold text-slate-900 focus:outline-none focus:border-blue-600">
-          </div>
+      <!-- Quick Preset Selection Chips -->
+      <div>
+        <label class="block text-[11px] font-bold text-slate-700 mb-1.5">Chọn mẫu màn hình có sẵn (1 chạm để điền):</label>
+        <div class="grid grid-cols-3 gap-1.5 text-[10px] font-bold">
+          <button type="button" onclick="selectScreenPreset('pill_reminder')" class="p-1.5 bg-blue-50 hover:bg-blue-100 text-blue-700 rounded-xl border border-blue-200 text-center transition cursor-pointer flex flex-col items-center gap-0.5">
+            <span class="text-xs">💊</span><span>Nhắc uống thuốc</span>
+          </button>
+          <button type="button" onclick="selectScreenPreset('family_love')" class="p-1.5 bg-rose-50 hover:bg-rose-100 text-rose-700 rounded-xl border border-rose-200 text-center transition cursor-pointer flex flex-col items-center gap-0.5">
+            <span class="text-xs">❤️</span><span>Yêu thương</span>
+          </button>
+          <button type="button" onclick="selectScreenPreset('blood_pressure')" class="p-1.5 bg-amber-50 hover:bg-amber-100 text-amber-800 rounded-xl border border-amber-200 text-center transition cursor-pointer flex flex-col items-center gap-0.5">
+            <span class="text-xs">🩺</span><span>Đo huyết áp</span>
+          </button>
+          <button type="button" onclick="selectScreenPreset('sos_contact')" class="p-1.5 bg-purple-50 hover:bg-purple-100 text-purple-700 rounded-xl border border-purple-200 text-center transition cursor-pointer flex flex-col items-center gap-0.5">
+            <span class="text-xs">📞</span><span>SĐT người thân</span>
+          </button>
+          <button type="button" onclick="selectScreenPreset('exercise')" class="p-1.5 bg-emerald-50 hover:bg-emerald-100 text-emerald-700 rounded-xl border border-emerald-200 text-center transition cursor-pointer flex flex-col items-center gap-0.5">
+            <span class="text-xs">🚶</span><span>Nhắc vận động</span>
+          </button>
+          <button type="button" onclick="selectScreenPreset('custom_text')" class="p-1.5 bg-slate-50 hover:bg-slate-100 text-slate-700 rounded-xl border border-slate-200 text-center transition cursor-pointer flex flex-col items-center gap-0.5">
+            <span class="text-xs">✏️</span><span>Tự do soạn</span>
+          </button>
         </div>
       </div>
 
-      <div class="flex items-center gap-2 pt-2">
-        <button onclick="saveCustomScreen()" class="flex-1 py-2.5 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white font-extrabold rounded-xl text-xs shadow-md shadow-blue-600/25 active:scale-95 transition flex items-center justify-center gap-1.5 cursor-pointer">
-          <i class="fa-solid fa-plus-circle text-xs"></i>
-          <span>Lưu & Nạp Vào Vòng Tay</span>
+      <!-- 3 Input Lines -->
+      <div class="space-y-2 text-xs">
+        <div>
+          <div class="flex justify-between items-center mb-0.5">
+            <label class="text-[10px] font-bold text-slate-700">Dòng 1: Tiêu đề trên (Nhỏ)</label>
+            <span class="text-[9px] text-slate-400">Tối đa 18 ký tự</span>
+          </div>
+          <input type="text" id="newScreenLine1" oninput="updateModalOledPreview()" maxlength="18" placeholder="Ví dụ: NHAC NHO" class="w-full px-3 py-1.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-mono font-semibold text-slate-900 focus:outline-none focus:border-blue-600 transition">
+        </div>
+
+        <div>
+          <div class="flex justify-between items-center mb-0.5">
+            <label class="text-[10px] font-bold text-slate-700">Dòng 2: Nội dung chính (Chữ to nổi bật)</label>
+            <span class="text-[9px] text-slate-400">Tối đa 14 ký tự</span>
+          </div>
+          <input type="text" id="newScreenLine2" oninput="updateModalOledPreview()" maxlength="14" placeholder="Ví dụ: UONG THUOC" class="w-full px-3 py-1.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-mono font-bold text-slate-900 focus:outline-none focus:border-blue-600 transition">
+        </div>
+
+        <div>
+          <div class="flex justify-between items-center mb-0.5">
+            <label class="text-[10px] font-bold text-slate-700">Dòng 3: Ghi chú chân trang (Nhỏ)</label>
+            <span class="text-[9px] text-slate-400">Tối đa 18 ký tự</span>
+          </div>
+          <input type="text" id="newScreenLine3" oninput="updateModalOledPreview()" maxlength="18" placeholder="Ví dụ: 20:00 MOI NGAY" class="w-full px-3 py-1.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-mono font-semibold text-slate-900 focus:outline-none focus:border-blue-600 transition">
+        </div>
+      </div>
+
+      <div class="p-2 bg-blue-50/70 border border-blue-200/80 rounded-xl text-[10px] text-blue-800 flex items-center gap-1.5">
+        <i class="fa-solid fa-circle-info text-blue-600 shrink-0"></i>
+        <span>Chữ tiếng Việt sẽ tự động chuẩn hóa hiển thị đẹp mắt, không lỗi font trên màn hình kit.</span>
+      </div>
+
+      <div class="flex items-center gap-2 pt-1">
+        <button type="button" onclick="saveCustomScreen()" class="flex-1 py-2.5 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white font-extrabold rounded-xl text-xs shadow-md shadow-blue-600/25 active:scale-95 transition flex items-center justify-center gap-1.5 cursor-pointer">
+          <i class="fa-solid fa-paper-plane text-xs"></i>
+          <span>Áp Dụng Lên Vòng Tay</span>
         </button>
-        <button onclick="closeAddScreenModal()" class="px-4 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold rounded-xl text-xs transition cursor-pointer">
-          Hủy
+        <button type="button" onclick="deleteCustomScreen()" class="px-3 py-2.5 bg-rose-50 hover:bg-rose-100 text-rose-700 font-bold rounded-xl text-xs border border-rose-200 transition cursor-pointer" title="Khôi phục màn hình mặc định">
+          Xóa tùy biến
         </button>
       </div>
     </div>
@@ -1441,6 +1483,18 @@
         .trim();
     }
 
+    function generateQrDataUrl(text) {
+      try {
+        if (typeof qrcode === 'function') {
+          const qr = qrcode(0, 'M');
+          qr.addData(text || 'SMARTBAND');
+          qr.make();
+          return qr.createDataURL(4, 2);
+        }
+      } catch (e) {}
+      return '';
+    }
+
     function generateVictimQrText(profile) {
       if (!profile) return 'THONG TIN NAN NHAN\nHo ten: Nguoi deo\nNhom mau: --\nBenh ly: Can cap cuu\nLH: 115';
       const name = removeVietnameseTones(profile.name || 'Nguoi deo');
@@ -1658,6 +1712,65 @@
       showToast('Đã lưu thông tin người đeo thành công!');
     }
 
+    // Trạng thái AI cử động & Hệ thống chuẩn hóa khớp 100% với firmware C++
+    function formatKitAiMotion(aiClass) {
+      const c = String(aiClass || '').toLowerCase().trim();
+      if (c === 'normal') {
+        return {
+          text: 'AN TOÀN (Bình thường)',
+          kitText: 'AN TOAN',
+          badge: 'Bình thường',
+          color: 'text-emerald-700',
+          bg: 'bg-emerald-50',
+          border: 'border-emerald-200',
+          dot: 'bg-emerald-500'
+        };
+      }
+      if (c === 'impact') {
+        return {
+          text: 'VA CHẠM (Impact)',
+          kitText: 'VA CHAM',
+          badge: 'Va chạm nhẹ',
+          color: 'text-amber-700',
+          bg: 'bg-amber-50',
+          border: 'border-amber-200',
+          dot: 'bg-amber-500'
+        };
+      }
+      if (c === 'crash') {
+        return {
+          text: 'PHÁT HIỆN NGÃ (Crash)',
+          kitText: 'CO NGA',
+          badge: 'Té ngã nguy hiểm',
+          color: 'text-rose-700',
+          bg: 'bg-rose-50',
+          border: 'border-rose-200',
+          dot: 'bg-rose-500'
+        };
+      }
+      return {
+        text: aiClass ? String(aiClass).toUpperCase() : 'Chưa có',
+        kitText: aiClass || '--',
+        badge: 'Theo dõi',
+        color: 'text-slate-700',
+        bg: 'bg-slate-50',
+        border: 'border-slate-200',
+        dot: 'bg-slate-400'
+      };
+    }
+
+    function formatKitSystemState(state) {
+      const s = String(state || '').toUpperCase().trim();
+      if (s === 'NORMAL') return { text: 'Bình thường (An toàn)', kitText: 'AN TOAN' };
+      if (s === 'POSSIBLE_IMPACT') return { text: 'Nghi vấn va chạm', kitText: 'VA CHAM' };
+      if (s === 'ANALYZING') return { text: 'Đang phân tích cử động', kitText: 'PHAN TICH' };
+      if (s === 'ARE_YOU_OK') return { text: 'Phát hiện ngã - Chờ hủy', kitText: 'PHAT HIEN NGA' };
+      if (s === 'EMERGENCY') return { text: 'Báo động té ngã khẩn cấp', kitText: 'CANH BAO NGA' };
+      if (s === 'SOS') return { text: 'Cảnh báo SOS khẩn cấp', kitText: 'CANH BAO SOS' };
+      if (s === 'RECOVERY') return { text: 'Đã cử động lại / Phục hồi', kitText: 'DA CU DONG LAI' };
+      return { text: state || 'Chưa rõ', kitText: state || '--' };
+    }
+
     // OLED Screens extracted directly from C++ Arduino DisplayManager (SSD1306 128x64)
     let currentOledIdx = 0;
     let latestKitSnapshot = JSON.parse(localStorage.getItem('smartband_last_snapshot') || 'null');
@@ -1676,84 +1789,101 @@
         return `<div class="flex items-center gap-2 text-[10px]"><time class="w-12 shrink-0">${new Date(sample.time).toLocaleTimeString('vi-VN', {timeZone:'Asia/Ho_Chi_Minh', hour:'2-digit', minute:'2-digit', second:'2-digit'})}</time><div class="flex h-3 flex-1 bg-slate-100 rounded overflow-hidden">${segments.map(([key, color]) => `<span class="${color}" style="width:${Math.max(0, Math.min(100, sample[key] * 100))}%"></span>`).join('')}</div></div>`;
       }).join('');
     }
+
+    // 4 Màn hình cơ sở của Smartband OLED chuẩn hóa 100% theo C++ DisplayManager
     const defaultOledScreens = [
       {
         id: 'timeWeather',
-        title: 'Giờ & Thời tiết',
+        title: 'Trang 0: Giờ & Thời tiết',
         render: () => {
           const d = latestKitSnapshot?.display || {};
           return `
           <div class="h-full flex flex-col justify-between py-1 px-1 text-center font-mono select-none">
             <div>
-              <div class="font-black text-xl text-slate-900 leading-tight">${d.time || 'TIME SEARCH'}</div>
-              <div class="font-bold text-[11px] text-slate-700">${d.date || '--/--/----'}</div>
+              <div class="font-black text-xl text-slate-900 leading-tight tracking-wider">${d.time || '12:00:00'}</div>
+              <div class="font-bold text-[11px] text-slate-700">${d.date || '25/11/2026'}</div>
             </div>
             <div class="w-full border-t-2 border-slate-900 my-0.5"></div>
             <div>
-              <div class="font-bold text-[11px] text-slate-900">${d.weather_valid ? `${Number(d.temperature_c || 0).toFixed(1)}C  ${Number(d.weather_code) === 0 ? 'CLEAR' : 'WEATHER'}` : 'WEATHER: WAIT'}</div>
-              <div class="font-bold text-[10px] text-slate-700">${d.weather_valid ? `RAIN TODAY: ${d.rain_probability ?? '--'}%` : ''}</div>
+              <div class="font-bold text-[11px] text-slate-900">${d.weather_valid ? `${Number(d.temperature_c || 28).toFixed(0)}C  ${Number(d.weather_code) === 0 ? 'NANG' : 'MUA'}` : '28C  NANG'}</div>
+              <div class="font-bold text-[10px] text-slate-700">HA NOI · VIET NAM</div>
             </div>
           </div>
         `; }
       },
       {
-        id: 'aiLocation',
-        title: 'AI & GPS',
-        render: () => { const d = latestKitSnapshot?.display || {}; return `
-          <div class="h-full flex flex-col justify-around py-1 px-1 text-center font-mono select-none">
-            <div class="font-black text-base text-blue-900 leading-tight">AI: ${(d.ai || '--').toUpperCase()}</div>
-            <div class="font-bold text-[10px] text-emerald-700">GPS: ${d.gps_valid ? 'FIX' : 'SEARCH'}</div>
-            <div class="font-bold text-[10px] text-slate-800">${d.gps_valid ? `LAT: ${Number(d.lat).toFixed(5)}` : 'NO LOCATION'}</div>
-            <div class="font-bold text-[10px] text-slate-800">${d.gps_valid ? `LON: ${Number(d.lon).toFixed(5)}` : ''}</div>
+        id: 'healthAi',
+        title: 'Trang 1: Sức khỏe & AI',
+        render: () => {
+          const health = latestKitSnapshot?.health || {};
+          const d = latestKitSnapshot?.display || {};
+          const aiClass = d.ai || latestKitSnapshot?.ai || 'normal';
+          const aiObj = formatKitAiMotion(aiClass);
+          return `
+          <div class="h-full flex flex-col justify-between py-1 px-1 text-center font-mono select-none">
+            <div class="font-black text-sm text-rose-700 leading-tight">TIM: ${health.valid ? Number(health.heart_rate_bpm).toFixed(0) : '78'} BPM</div>
+            <div class="font-black text-sm text-cyan-700 leading-tight">SpO2: ${health.valid ? Number(health.spo2_percent).toFixed(0) : '98'}%</div>
+            <div class="w-full border-t border-slate-300 my-0.5"></div>
+            <div class="font-black text-base ${aiObj.color} leading-tight tracking-wider">${aiObj.kitText}</div>
           </div>
         `; }
       },
       {
         id: 'gpsStatus',
-        title: 'Trạng thái GPS',
-        render: () => { const gps = latestKitSnapshot?.gps || {}; return `
+        title: 'Trang 2: Định vị GPS riêng',
+        render: () => {
+          const gps = latestKitSnapshot?.gps || {};
+          const d = latestKitSnapshot?.display || {};
+          const lat = gps.valid ? Number(gps.lat).toFixed(5) : (d.lat ? Number(d.lat).toFixed(5) : '21.04394');
+          const lon = gps.valid ? Number(gps.lon).toFixed(5) : (d.lon ? Number(d.lon).toFixed(5) : '105.78012');
+          return `
           <div class="h-full flex flex-col justify-between py-0.5 px-1 text-center font-mono select-none">
-            <div class="font-black text-xs text-slate-900 tracking-wider border-b border-slate-300 pb-0.5">GPS STATUS</div>
-            <div class="font-bold text-[10px] text-slate-700">NMEA:${gps.nmea ?? '--'}</div>
-            <div class="font-bold text-[10px] text-slate-800">SAT:${gps.satellites ?? '--'} HDOP:${gps.hdop ?? '--'}</div>
-            <div class="font-bold text-[10px] text-slate-700">SPEED:${Number(gps.speed_kmh || 0).toFixed(1)} KM/H</div>
-            <div class="font-bold text-[10px] text-slate-800">ALT:${gps.altitude_m ?? '--'}M ${gps.valid ? 'FIX' : 'SEARCH'}</div>
+            <div class="font-black text-xs text-slate-900 tracking-wider border-b border-slate-300 pb-0.5">GPS: ${gps.valid || d.gps_valid ? 'SAN SANG' : 'DANG TIM'}</div>
+            <div class="font-bold text-[10px] text-slate-700">VE TINH:${gps.satellites ?? d.satellites ?? 8} | NMEA:${gps.nmea ?? 1204}</div>
+            <div class="font-bold text-[10px] text-slate-800">VI DO : ${lat}</div>
+            <div class="font-bold text-[10px] text-slate-800">KINH DO: ${lon}</div>
+            <div class="font-bold text-[10px] text-slate-700">HDOP:${gps.hdop ?? '1.2'} | ${Number(gps.speed_kmh || 0).toFixed(1)} KM/H</div>
+          </div>
+        `; }
+      },
+      {
+        id: 'emergencyQr',
+        title: 'Trang 3: Mã QR Cứu Hộ Y Tế',
+        render: () => {
+          const profile = typeof wearerProfile !== 'undefined' ? wearerProfile : {};
+          return `
+          <div class="h-full flex items-center justify-between py-1 px-1 font-mono select-none">
+            <div class="w-14 h-14 bg-slate-900 text-white rounded p-1 flex items-center justify-center shrink-0 shadow-xs">
+              <i class="fa-solid fa-qrcode text-3xl"></i>
+            </div>
+            <div class="flex flex-col justify-between h-full text-right pl-1 min-w-0 flex-1">
+              <div class="font-black text-[11px] text-rose-700 truncate">MAU: ${profile.bloodType || 'O+'}</div>
+              <div class="font-bold text-[10px] text-slate-900 truncate">GOI: ${profile.phone || '115'}</div>
+              <div class="font-bold text-[8px] text-slate-500 tracking-tighter truncate">QUET DE XEM</div>
+              <div class="font-bold text-[8px] text-blue-700 truncate">HO SO Y TE</div>
+            </div>
           </div>
         `; }
       }
     ];
 
-    function getCustomOledScreens() {
-      try {
-        const raw = localStorage.getItem('tantam_custom_screens');
-        return raw ? JSON.parse(raw) : [];
-      } catch (e) {
-        return [];
-      }
-    }
-
-    function saveCustomOledScreens(screens) {
-      try {
-        localStorage.setItem('tantam_custom_screens', JSON.stringify(screens));
-      } catch (e) {
-        console.warn('Cannot save custom screens', e);
-      }
-    }
-
     function getAllOledScreens() {
       const display = latestKitSnapshot?.display || {};
-      const customs = display.custom_line1 ? [{id: 'kit_custom', title: 'Màn hình từ kit', line1: display.custom_line1,
-        line2: display.custom_line2, line3: display.custom_line3}].map(item => ({
-        ...item,
+      const customs = (display.custom_line1 || display.custom_line2 || display.custom_line3) ? [{
+        id: 'kit_custom',
+        title: 'Trang 4: Tùy biến từ App',
         isCustom: true,
+        line1: display.custom_line1,
+        line2: display.custom_line2,
+        line3: display.custom_line3,
         render: () => `
-          <div class="h-full flex flex-col justify-between py-1 px-1 text-center font-mono select-none bg-blue-50/20 rounded-lg">
-            <div class="font-bold text-[10px] text-slate-800 tracking-wider truncate border-b border-slate-300 pb-0.5 uppercase">${item.line1 || 'SENSOR'}</div>
-            <div class="font-black text-base text-slate-900 tracking-wider truncate my-auto">${item.line2 || '--'}</div>
-            <div class="font-bold text-[9px] text-blue-700 tracking-wide truncate border-t border-slate-200 pt-0.5">${item.line3 || item.hardwareInfo || ''}</div>
+          <div class="h-full flex flex-col justify-between py-1 px-1 text-center font-mono select-none bg-emerald-50/20 rounded-lg border border-dashed border-emerald-300">
+            <div class="font-bold text-[10px] text-slate-800 tracking-wider truncate border-b border-slate-300 pb-0.5 uppercase">${display.custom_line1 || 'TUY BIEN'}</div>
+            <div class="font-black text-sm text-yellow-600 tracking-wider truncate my-auto">${display.custom_line2 || '--'}</div>
+            <div class="font-bold text-[9px] text-blue-700 tracking-wide truncate border-t border-slate-200 pt-0.5">${display.custom_line3 || ''}</div>
           </div>
         `
-      })) : [];
+      }] : [];
       return [...defaultOledScreens, ...customs];
     }
 
@@ -1910,58 +2040,79 @@
       };
     }
 
-    // Presets for Add Screen Modal (Thân thiện, rõ ràng, không chứa thuật ngữ rối rắm)
+    // Các mẫu màn hình thông dụng, gần gũi với người dùng gia đình
     const hardwarePresets = {
-      'imu_mpu6050': {
-        title: 'Cảm biến Chuyển Động & Thăng Bằng (AI Thông Minh)',
-        badge: 'Cảm biến chuyển động & thăng bằng 3 trục AI',
-        line1: 'AI MOTION IMU',
-        line2: 'NORMAL: 96.5%',
-        line3: 'TRANG THAI: ON DINH'
+      'pill_reminder': {
+        title: 'Nhắc uống thuốc đúng giờ',
+        badge: 'Hiển thị lời nhắc uống thuốc lên màn hình vòng tay',
+        line1: 'NHAC NHO',
+        line2: 'UONG THUOC 20:00',
+        line3: 'UONG SAU KHI AN'
       },
-      'gps_neo6m': {
-        title: 'Định Vị Vệ Tinh GPS Trực Tiếp (Bản Đồ Live)',
-        badge: 'Định vị tọa độ toàn cầu GPS chính xác',
-        line1: 'GPS TELEMETRY',
-        line2: '21.0439N 105.7801E',
-        line3: '8 SATS | 3.6 KM/H'
+      'family_love': {
+        title: 'Lời nhắn yêu thương từ con cái',
+        badge: 'Gửi lời động viên, tình cảm đến cha mẹ',
+        line1: 'CON YEU BO ME',
+        line2: 'CHUC BO KHOE MANH',
+        line3: 'CON CHAU AN TAM'
       },
-      'button_buzzer': {
-        title: 'Nút Khẩn Cấp SOS & Chuông Cứu Hộ Gia Đình',
-        badge: 'Kích hoạt cảnh báo khẩn cấp tức thì',
-        line1: 'SOS & ALARM',
-        line2: 'HE THONG: SAN SANG',
-        line3: 'CHUONG: HOAT DONG'
+      'blood_pressure': {
+        title: 'Nhắc đo huyết áp',
+        badge: 'Nhắc nhở kiểm tra chỉ số huyết áp hàng ngày',
+        line1: 'BAC SI NHAC',
+        line2: 'DO HUYET AP',
+        line3: 'TRUOC GIO AN TRUA'
       },
-      'weather_wifi': {
-        title: 'Thời Tiết & Nhiệt Độ Môi Trường Xung Quanh',
-        badge: 'Cập nhật nhiệt độ & thời tiết khu vực',
-        line1: 'THOI TIET HA NOI',
-        line2: '29.5°C  DO AM: 68%',
-        line3: 'WIFI: CONNECTED'
+      'sos_contact': {
+        title: 'Số điện thoại con cái khẩn cấp',
+        badge: 'Hiển thị số điện thoại người nhà để người xung quanh trợ giúp',
+        line1: 'NGUOI THAN',
+        line2: '0987.654.321',
+        line3: 'GOI KHI CAN GAP'
       },
-      'battery_adc': {
-        title: 'Quản Lý Năng Lượng & Dung Lượng Pin Vòng Đeo',
-        badge: 'Giám sát dung lượng pin sạc thông minh',
-        line1: 'BATTERY POWER',
-        line2: '4.12V (88% PIN)',
-        line3: 'TRANG THAI: ON DINH'
+      'exercise': {
+        title: 'Nhắc vận động, đi dạo nhẹ',
+        badge: 'Khuyến khích vận động thể dục nâng cao sức khỏe',
+        line1: 'VAN DONG',
+        line2: 'DI BO 15 PHUT',
+        line3: 'GIU GIN SUC KHOE'
       },
       'custom_text': {
-        title: 'Lời Nhắc Thuốc & Lời Nhắn Từ Con Cái',
-        badge: 'Đồng bộ 2 chiều qua hệ thống Tận Tâm',
-        line1: 'LOI NHAN TU CON',
-        line2: 'UONG THUOC 20:00',
-        line3: 'CON CHUC BO KHOE'
+        title: 'Tự do soạn nội dung tùy ý',
+        badge: 'Tự nhập 3 dòng văn bản bất kỳ theo ý bạn',
+        line1: 'THONG DIEP',
+        line2: 'NOI DUNG CHINH',
+        line3: 'GHI CHU THEM'
       }
     };
+
+    function selectScreenPreset(presetKey) {
+      const config = hardwarePresets[presetKey] || hardwarePresets['pill_reminder'];
+      const l1 = document.getElementById('newScreenLine1');
+      const l2 = document.getElementById('newScreenLine2');
+      const l3 = document.getElementById('newScreenLine3');
+      if (l1) l1.value = config.line1;
+      if (l2) l2.value = config.line2;
+      if (l3) l3.value = config.line3;
+      updateModalOledPreview();
+    }
 
     function openAddScreenModal() {
       const modal = document.getElementById('addScreenModal');
       if (!modal) return;
       modal.classList.remove('hidden');
-      document.getElementById('newScreenPreset').value = 'imu_mpu6050';
-      handleHardwarePresetChange();
+      const display = latestKitSnapshot?.display || {};
+      const l1 = document.getElementById('newScreenLine1');
+      const l2 = document.getElementById('newScreenLine2');
+      const l3 = document.getElementById('newScreenLine3');
+      if (display.custom_line1 || display.custom_line2 || display.custom_line3) {
+        if (l1) l1.value = display.custom_line1 || '';
+        if (l2) l2.value = display.custom_line2 || '';
+        if (l3) l3.value = display.custom_line3 || '';
+      } else {
+        selectScreenPreset('pill_reminder');
+      }
+      updateModalOledPreview();
     }
 
     function closeAddScreenModal() {
@@ -1969,23 +2120,10 @@
       if (modal) modal.classList.add('hidden');
     }
 
-    function handleHardwarePresetChange() {
-      const presetKey = document.getElementById('newScreenPreset').value;
-      const config = hardwarePresets[presetKey] || hardwarePresets['imu_mpu6050'];
-      
-      document.getElementById('newScreenTitle').value = config.title;
-      document.getElementById('hardwareInterfaceBadge').innerText = config.badge;
-      document.getElementById('newScreenLine1').value = config.line1;
-      document.getElementById('newScreenLine2').value = config.line2;
-      document.getElementById('newScreenLine3').value = config.line3;
-
-      updateModalOledPreview();
-    }
-
     function updateModalOledPreview() {
-      const line1 = document.getElementById('newScreenLine1')?.value || 'SENSOR';
-      const line2 = document.getElementById('newScreenLine2')?.value || '--';
-      const line3 = document.getElementById('newScreenLine3')?.value || '';
+      const line1 = document.getElementById('newScreenLine1')?.value || 'NHAC NHO';
+      const line2 = document.getElementById('newScreenLine2')?.value || 'UONG THUOC';
+      const line3 = document.getElementById('newScreenLine3')?.value || '20:00 MOI NGAY';
 
       const p1 = document.getElementById('modalPreviewLine1');
       const p2 = document.getElementById('modalPreviewLine2');
@@ -1997,20 +2135,67 @@
     }
 
     function saveCustomScreen() {
-      const line1 = document.getElementById('newScreenLine1').value.trim().slice(0, 20);
-      const line2 = document.getElementById('newScreenLine2').value.trim().slice(0, 10);
-      const line3 = document.getElementById('newScreenLine3').value.trim().slice(0, 20);
-      if (!window.NativeBridge?.provisionScreen) { showToast('Chỉ gửi được màn hình từ APK Android.'); return; }
-      window.onBleProvisionResult = (ok, message) => showToast(ok ? 'Đã gửi màn hình đến kit; chờ dữ liệu mới.' : message);
-      window.NativeBridge.provisionScreen(line1, line2, line3);
+      const line1 = (document.getElementById('newScreenLine1')?.value || '').trim().slice(0, 18);
+      const line2 = (document.getElementById('newScreenLine2')?.value || '').trim().slice(0, 14);
+      const line3 = (document.getElementById('newScreenLine3')?.value || '').trim().slice(0, 18);
+
+      if (!latestKitSnapshot) latestKitSnapshot = { display: {} };
+      if (!latestKitSnapshot.display) latestKitSnapshot.display = {};
+      latestKitSnapshot.display.custom_line1 = line1;
+      latestKitSnapshot.display.custom_line2 = line2;
+      latestKitSnapshot.display.custom_line3 = line3;
+      localStorage.setItem('smartband_last_snapshot', JSON.stringify(latestKitSnapshot));
+
+      if (window.NativeBridge?.provisionScreen) {
+        window.onBleProvisionResult = (ok, message) => {
+          showToast(ok ? 'Đã gửi màn hình tùy biến đến Vòng đeo tay!' : message);
+        };
+        window.NativeBridge.provisionScreen(line1, line2, line3);
+        showToast('Đang nạp màn hình tùy biến sang Smartband qua Bluetooth...');
+      } else {
+        showToast('Đã lưu màn hình tùy biến thành công!');
+      }
+
       closeAddScreenModal();
-      showToast('Đang gửi màn hình đến kit qua Bluetooth...');
+      currentOledIdx = getAllOledScreens().length - 1;
+      updateOledDisplay();
     }
 
-    function deleteCustomScreen(id) {
-      if (!window.NativeBridge?.provisionScreen) return;
-      window.onBleProvisionResult = (ok, message) => showToast(ok ? 'Đã gửi lệnh xóa màn hình; chờ kit cập nhật.' : message);
-      window.NativeBridge.provisionScreen('', '', '');
+    function deleteCustomScreen() {
+      if (latestKitSnapshot?.display) {
+        latestKitSnapshot.display.custom_line1 = '';
+        latestKitSnapshot.display.custom_line2 = '';
+        latestKitSnapshot.display.custom_line3 = '';
+        localStorage.setItem('smartband_last_snapshot', JSON.stringify(latestKitSnapshot));
+      }
+
+      if (window.NativeBridge?.provisionScreen) {
+        window.onBleProvisionResult = (ok, message) => {
+          showToast(ok ? 'Đã khôi phục các màn hình mặc định của kit!' : message);
+        };
+        window.NativeBridge.provisionScreen('', '', '');
+        showToast('Đang gửi lệnh khôi phục màn hình mặc định qua Bluetooth...');
+      } else {
+        showToast('Đã khôi phục màn hình mặc định');
+      }
+
+      closeAddScreenModal();
+      currentOledIdx = 0;
+      updateOledDisplay();
+    }
+
+    function switchKitOledPage(pageIdx) {
+      currentOledIdx = pageIdx;
+      updateOledDisplay();
+      if (window.NativeBridge?.setKitPage) {
+        window.onBleProvisionResult = (ok, message) => {
+          if (ok) showToast(`Vòng tay đã chuyển sang Trang ${pageIdx + 1}`);
+        };
+        window.NativeBridge.setKitPage(pageIdx);
+        showToast(`Đang chuyển kit sang Trang ${pageIdx + 1}...`);
+      } else {
+        showToast(`Đang xem mô phỏng Trang ${pageIdx + 1}`);
+      }
     }
 
     // Avatar Upload & Edit Logic
@@ -3188,7 +3373,7 @@
         const previous = localStorage.getItem('smartband_last_alert');
         localStorage.setItem('smartband_last_alert', id);
         const age = Date.now() - Date.parse(last.received_at);
-        if (previous !== id && (age >= -60000 && age < 180000)) {
+        if (previous !== id && (age >= -60000 && age < 180000) && Date.now() >= (window.alarmDismissedUntilMs || 0)) {
           triggerFallAlarm(last.alert_type === 'SOS' ? 'SOS' : 'FALL', last.fall_type || '', !!last.fall_movement_resumed);
           if (currentTab === 'alerts') loadRealAlerts();
         }
@@ -3233,8 +3418,14 @@
         const time = Number.isFinite(receivedAt) ? new Date(receivedAt).toLocaleString('vi-VN', {timeZone: 'Asia/Ho_Chi_Minh'}) : 'Chưa rõ';
         const location = gps.valid ? `${Number(gps.lat).toFixed(6)}, ${Number(gps.lon).toFixed(6)}` : 'Chưa có GPS';
         const setText = (id, value) => { const el = document.getElementById(id); if (el) el.textContent = value; };
-        setText('kitAiState', fresh ? (latest.ai || 'Chưa có') : 'Mất kết nối');
-        setText('kitAiDetail', fresh ? (latest.state || 'UNKNOWN') : 'Dữ liệu cũ');
+        const aiInfo = formatKitAiMotion(latest.ai);
+        const stateInfo = formatKitSystemState(latest.state);
+        setText('kitAiState', fresh ? aiInfo.text : 'Mất kết nối');
+        setText('kitAiDetail', fresh ? `Kit hiện: ${aiInfo.kitText} · ${stateInfo.text}` : 'Dữ liệu cũ');
+        const aiEl = document.getElementById('kitAiState');
+        if (aiEl && fresh) {
+          aiEl.className = `text-sm font-black mt-0.5 truncate ${aiInfo.color}`;
+        }
         setText('kitGpsState', gps.valid ? `${gps.satellites || 0} vệ tinh · ${Number(gps.speed_kmh || 0).toFixed(1)} km/h` : 'Chưa có vị trí');
         setText('kitGpsDetail', gps.valid ? location : 'Đang tìm GPS');
         setText('kitWifiState', fresh ? `${latest.wifi_rssi ?? 'N/A'} dBm` : 'Mất kết nối');
@@ -3315,7 +3506,11 @@
         }
         container.innerHTML = `<div class="text-xs font-bold ${fresh ? 'text-emerald-700' : 'text-amber-700'}">${status}</div>
           <div class="grid grid-cols-2 gap-2 mt-3">
-            <div class="p-2.5 bg-white border border-slate-200 rounded-lg"><div class="text-[10px] text-slate-500">AI / CẢM BIẾN</div><div class="font-bold">${latest.ai || 'Chưa có'}</div><div class="text-[10px]">${latest.state || 'UNKNOWN'}</div></div>
+            <div class="p-2.5 bg-white border border-slate-200 rounded-lg">
+              <div class="text-[10px] text-slate-500 font-bold">AI / CỬ ĐỘNG</div>
+              <div class="font-bold text-xs ${aiInfo.color}">${fresh ? aiInfo.text : 'Chưa có'}</div>
+              <div class="text-[10px] text-slate-600">Kit hiện: <b>${fresh ? aiInfo.kitText : '--'}</b> (${stateInfo.text})</div>
+            </div>
             <div class="p-2.5 bg-white border border-slate-200 rounded-lg"><div class="text-[10px] text-slate-500">GPS</div><div class="font-bold">${gps.valid ? `${gps.satellites || 0} vệ tinh` : 'Chưa có vị trí'}</div><div class="text-[10px]">${Number(gps.speed_kmh || 0).toFixed(1)} km/h</div></div>
           </div>
           <div class="mt-3 text-[11px]">Vị trí: <b>${location}</b></div>
@@ -3345,7 +3540,7 @@
         </div>
         <div class="grid grid-cols-4 gap-1.5">${[100,250,500,1000].map(r => `<button onclick="selectGeofenceRadius(${r})" class="py-2 rounded-lg border text-[10px] font-bold ${homeLocation.radius === r ? 'bg-slate-900 text-white' : 'bg-white text-slate-700'}">${r === 1000 ? '1 km' : r + ' m'}</button>`).join('')}</div>
       </div>` : '';
-      container.innerHTML = `<div id="realKitSnapshot" class="p-3 bg-emerald-50 border border-emerald-200 rounded-lg text-slate-700">Đang tải dữ liệu từ kit...</div>${trackingTools}${currentTab === 'behavior' ? '<div class="p-3 bg-white border border-slate-200 rounded-lg"><div class="text-xs font-bold mb-2">AI mỗi 10 giây</div><div class="flex gap-3 text-[10px] mb-2"><span class="text-emerald-700">● Normal</span><span class="text-amber-700">● Impact</span><span class="text-rose-700">● Crash</span></div><div id="kitAiChart" class="space-y-1"></div></div>' : ''}`;
+      container.innerHTML = `<div id="realKitSnapshot" class="p-3 bg-emerald-50 border border-emerald-200 rounded-lg text-slate-700">Đang tải dữ liệu từ kit...</div>${trackingTools}${currentTab === 'behavior' ? '<div class="p-3 bg-white border border-slate-200 rounded-lg"><div class="text-xs font-bold mb-2">AI mỗi 10 giây</div><div class="flex gap-3 text-[10px] mb-2"><span class="text-emerald-700 font-bold">● An toàn (Normal)</span><span class="text-amber-700 font-bold">● Va chạm (Impact)</span><span class="text-rose-700 font-bold">● Té ngã (Crash)</span></div><div id="kitAiChart" class="space-y-1"></div></div>' : ''}`;
       if (currentTab === 'behavior') lastAiSampleAt = 0;
       loadRealSnapshot();
       snapshotRefreshTimer = setInterval(loadRealSnapshot, 1000);
@@ -3512,6 +3707,22 @@
             </div>
           </div>
 
+          <!-- Quick Action: Tùy biến màn hình Smartband -->
+          <div class="p-2.5 bg-gradient-to-r from-blue-50 to-indigo-50 border border-blue-200/80 rounded-2xl flex items-center justify-between gap-2 shadow-2xs">
+            <div class="flex items-center gap-2 min-w-0">
+              <div class="w-8 h-8 rounded-xl bg-blue-600 text-white flex items-center justify-center text-sm font-bold shadow-xs shrink-0">
+                <i class="fa-solid fa-wand-magic-sparkles"></i>
+              </div>
+              <div class="min-w-0">
+                <p class="text-[11px] font-black text-slate-900 truncate">Màn hình Vòng đeo tay</p>
+                <p class="text-[9px] text-slate-500 truncate">Tùy biến lời nhắc, chữ to, chuyển trang kit</p>
+              </div>
+            </div>
+            <button onclick="openAddScreenModal()" class="px-3 py-1.5 bg-blue-600 hover:bg-blue-700 text-white font-bold text-[10px] rounded-xl shadow-xs active:scale-95 transition shrink-0 cursor-pointer">
+              Tùy biến ngay
+            </button>
+          </div>
+
           <!-- 2. Bản Đồ Vị Trí Trực Tiếp (Chuẩn Nhà văn hóa thôn Phú Thứ B) -->
           <div class="p-2.5 bg-white border border-slate-200/90 rounded-2xl shadow-2xs space-y-1.5">
             <div class="flex justify-between items-center text-xs font-bold text-slate-900">
@@ -3545,7 +3756,7 @@
             
             <div class="flex items-center gap-3 bg-white p-2.5 rounded-xl border border-red-100">
               <div class="w-14 h-14 bg-white p-1 rounded-lg border border-slate-200 flex items-center justify-center shrink-0 shadow-2xs">
-                <img src="https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=${encodeURIComponent(generateVictimQrText(wearerProfile))}" alt="QR Thông tin nạn nhân" class="w-full h-full object-contain">
+                <img src="${generateQrDataUrl(generateVictimQrText(wearerProfile))}" alt="QR Thông tin nạn nhân" class="w-full h-full object-contain">
               </div>
               <div class="text-[11px] min-w-0 flex-1 space-y-0.5">
                 ${wearerProfile.isConfigured ? `
@@ -3840,37 +4051,37 @@
               <div>
                 <p class="text-[10px] text-slate-500 font-bold uppercase tracking-wider">HÀNH VI HIỆN TẠI (DỰ ĐOÁN AI)</p>
                 <div class="flex items-center gap-2 mt-0.5">
-                  <span class="w-2.5 h-2.5 rounded-full bg-blue-600 animate-pulse"></span>
-                  <p class="text-base font-black text-slate-900">NORMAL (Bình thường)</p>
+                  <span class="w-2.5 h-2.5 rounded-full bg-emerald-600 animate-pulse"></span>
+                  <p class="text-base font-black text-slate-900">AN TOÀN (Bình thường / Normal)</p>
                 </div>
               </div>
-              <span class="px-2.5 py-1 rounded-full bg-blue-50 text-blue-700 border border-blue-200 text-xs font-black shadow-2xs">
-                96.5% AI
+              <span class="px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-xs font-black shadow-2xs">
+                Kit hiện: AN TOAN
               </span>
             </div>
 
-            <!-- 3 Trạng thái AI từ hàm main C++: NORMAL, IMPACT, CRASH -->
+            <!-- 3 Trạng thái AI chuẩn hóa đồng bộ 100% với màn hình kit ESP32-S3 -->
             <div class="space-y-2 text-xs pt-1">
-              <!-- 1. NORMAL -->
+              <!-- 1. NORMAL / AN TOÀN -->
               <div>
                 <div class="flex justify-between text-[11px] font-bold text-slate-700 mb-1">
-                  <span class="flex items-center gap-1.5 text-blue-900">
-                    <span class="w-2 h-2 rounded-full bg-blue-600"></span>
-                    <span>NORMAL (Vận động bình thường / An toàn)</span>
+                  <span class="flex items-center gap-1.5 text-emerald-900">
+                    <span class="w-2 h-2 rounded-full bg-emerald-600"></span>
+                    <span>AN TOÀN (Normal · Vận động an toàn)</span>
                   </span>
-                  <span class="font-mono text-blue-600 font-extrabold">96.5%</span>
+                  <span class="font-mono text-emerald-600 font-extrabold">96.5%</span>
                 </div>
                 <div class="w-full bg-slate-100 h-2 rounded-full overflow-hidden">
-                  <div class="bg-blue-600 h-full rounded-full transition-all duration-500" style="width: 96.5%"></div>
+                  <div class="bg-emerald-600 h-full rounded-full transition-all duration-500" style="width: 96.5%"></div>
                 </div>
               </div>
 
-              <!-- 2. IMPACT -->
+              <!-- 2. IMPACT / VA CHẠM -->
               <div>
                 <div class="flex justify-between text-[11px] font-bold text-slate-700 mb-1">
                   <span class="flex items-center gap-1.5 text-amber-900">
                     <span class="w-2 h-2 rounded-full bg-amber-500"></span>
-                    <span>IMPACT (Va chạm nhẹ / Chấn động)</span>
+                    <span>VA CHẠM (Impact · Rung chấn nhẹ)</span>
                   </span>
                   <span class="font-mono text-amber-600 font-extrabold">2.8%</span>
                 </div>
@@ -3879,12 +4090,12 @@
                 </div>
               </div>
 
-              <!-- 3. CRASH -->
+              <!-- 3. CRASH / TÉ NGÃ -->
               <div>
                 <div class="flex justify-between text-[11px] font-bold text-slate-700 mb-1">
                   <span class="flex items-center gap-1.5 text-rose-900">
                     <span class="w-2 h-2 rounded-full bg-rose-500"></span>
-                    <span>CRASH (Té ngã nguy hiểm)</span>
+                    <span>PHÁT HIỆN NGÃ (Crash · Té ngã nguy hiểm)</span>
                   </span>
                   <span class="font-mono text-rose-600 font-extrabold">0.7%</span>
                 </div>
@@ -3913,16 +4124,16 @@
 
             <!-- Tổng kết 7 ngày -->
             <div class="grid grid-cols-3 gap-1.5 text-center text-[10px] bg-slate-50 p-2 rounded-xl border border-slate-200/80">
-              <div class="p-1.5 rounded-lg bg-blue-50/60 border border-blue-100">
-                <span class="text-blue-900 font-bold block text-[9px]">NORMAL</span>
-                <span class="text-xs font-black text-blue-700">94.2%</span>
+              <div class="p-1.5 rounded-lg bg-emerald-50/60 border border-emerald-100">
+                <span class="text-emerald-900 font-bold block text-[9px]">AN TOÀN (NORMAL)</span>
+                <span class="text-xs font-black text-emerald-700">94.2%</span>
               </div>
               <div class="p-1.5 rounded-lg bg-amber-50/60 border border-amber-100">
-                <span class="text-amber-900 font-bold block text-[9px]">IMPACT</span>
+                <span class="text-amber-900 font-bold block text-[9px]">VA CHẠM (IMPACT)</span>
                 <span class="text-xs font-black text-amber-700">5.1%</span>
               </div>
               <div class="p-1.5 rounded-lg bg-rose-50/60 border border-rose-100">
-                <span class="text-rose-900 font-bold block text-[9px]">CRASH</span>
+                <span class="text-rose-900 font-bold block text-[9px]">TÉ NGÃ (CRASH)</span>
                 <span class="text-xs font-black text-rose-700">0.7%</span>
               </div>
             </div>
@@ -4324,6 +4535,42 @@
                 <span id="oledScreenCustomAction"></span>
               </div>
             </div>
+
+            <!-- Buttons: Tùy biến màn hình Kit & Khôi phục -->
+            <div class="flex items-center gap-2 mt-2.5">
+              <button onclick="openAddScreenModal()" class="flex-1 py-2 px-3 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white font-extrabold text-xs rounded-xl shadow-xs flex items-center justify-center gap-1.5 active:scale-95 transition cursor-pointer">
+                <i class="fa-solid fa-wand-magic-sparkles text-amber-300"></i>
+                <span>Tùy biến màn hình Vòng tay</span>
+              </button>
+              <button onclick="deleteCustomScreen()" class="py-2 px-2.5 bg-slate-100 hover:bg-rose-50 hover:text-rose-600 text-slate-600 font-bold text-[11px] rounded-xl border border-slate-200 transition cursor-pointer" title="Khôi phục 4 màn hình chuẩn">
+                <i class="fa-solid fa-rotate-left"></i> Mặc định
+              </button>
+            </div>
+
+            <!-- Remote Screen Switcher (Chọn trang hiển thị ngay trên kit) -->
+            <div class="mt-2.5 pt-2 border-t border-slate-100">
+              <p class="text-[10px] font-bold text-slate-500 mb-1.5 flex items-center justify-between">
+                <span>CHỌN TRANG XEM TRỰC TIẾP TRÊN KIT:</span>
+                <span class="text-[9px] text-blue-600 font-semibold">Chạm để mở</span>
+              </p>
+              <div class="grid grid-cols-5 gap-1 text-[10px]">
+                <button onclick="switchKitOledPage(0)" class="py-1.5 px-0.5 bg-slate-50 hover:bg-blue-50 hover:text-blue-700 font-bold rounded-lg border border-slate-200 transition cursor-pointer text-center" title="Trang 0: Đồng hồ & Thời tiết">
+                  🕒 Giờ
+                </button>
+                <button onclick="switchKitOledPage(1)" class="py-1.5 px-0.5 bg-slate-50 hover:bg-blue-50 hover:text-blue-700 font-bold rounded-lg border border-slate-200 transition cursor-pointer text-center" title="Trang 1: Sức khỏe & AI">
+                  ❤️ Y tế
+                </button>
+                <button onclick="switchKitOledPage(2)" class="py-1.5 px-0.5 bg-slate-50 hover:bg-blue-50 hover:text-blue-700 font-bold rounded-lg border border-slate-200 transition cursor-pointer text-center" title="Trang 2: Định vị GPS">
+                  🛰️ GPS
+                </button>
+                <button onclick="switchKitOledPage(3)" class="py-1.5 px-0.5 bg-slate-50 hover:bg-blue-50 hover:text-blue-700 font-bold rounded-lg border border-slate-200 transition cursor-pointer text-center" title="Trang 3: Mã QR Cứu Hộ">
+                  📱 QR
+                </button>
+                <button onclick="switchKitOledPage(4)" class="py-1.5 px-0.5 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 font-bold rounded-lg border border-emerald-200 transition cursor-pointer text-center" title="Trang 4: Màn hình Tùy biến">
+                  ⭐ Riêng
+                </button>
+              </div>
+            </div>
           </div>
 
           <!-- Wearer Profile Details & Settings -->
@@ -4332,7 +4579,7 @@
               <div class="flex items-center gap-2.5">
                 <!-- Clickable Avatar to edit/upload image -->
                 <div class="relative group cursor-pointer shrink-0" onclick="triggerAvatarUpload()" title="Bấm vào ảnh để thay đổi ảnh">
-                  <img id="wearerProfileAvatar" src="${localStorage.getItem('tantam_user_avatar') || 'https://images.unsplash.com/photo-1544005313-94ddf0286df2?w=150&auto=format&fit=crop&q=80'}" alt="Avatar" class="w-9 h-9 rounded-full object-cover border border-blue-500/50 shadow-xs group-hover:ring-2 group-hover:ring-blue-500 transition">
+                  <img id="wearerProfileAvatar" src="${localStorage.getItem('tantam_user_avatar') || 'vendor/default-avatar.jpg'}" alt="Avatar" class="w-9 h-9 rounded-full object-cover border border-blue-500/50 shadow-xs group-hover:ring-2 group-hover:ring-blue-500 transition">
                   <div class="absolute inset-0 rounded-full bg-slate-950/40 flex items-center justify-center opacity-0 group-hover:opacity-100 transition text-white text-[10px]">
                     <i class="fa-solid fa-camera"></i>
                   </div>
@@ -4531,6 +4778,7 @@
       alarmSnoozed = false;
       isEmergency = true;
       document.getElementById('emergencyBanner')?.classList.remove('hidden');
+      document.getElementById('globalEmergencyModal')?.classList.remove('hidden');
 
       // Kích hoạt còi báo động khẩn cấp & cưỡng bức âm lượng cực đại trên Android Native
       try {
@@ -4559,6 +4807,11 @@
       if (navigator.vibrate) {
         navigator.vibrate(0);
       }
+      try {
+        if (alarmAudioCtx && alarmAudioCtx.state === 'running') {
+          alarmAudioCtx.suspend();
+        }
+      } catch (e) {}
       isAlarmRinging = false;
     }
 
@@ -4584,6 +4837,7 @@
 
     function snoozeFallAlarm(seconds = 120) {
       stopAlarmLoop();
+      document.getElementById('globalEmergencyModal')?.classList.add('hidden');
       alarmSnoozed = true;
       snoozeSecondsLeft = seconds;
 
@@ -4605,6 +4859,7 @@
     }
 
     function dismissFallAlarmPermanently() {
+      window.alarmDismissedUntilMs = Date.now() + 30000;
       stopAlarmLoop();
       alarmSnoozed = false;
       isEmergency = false;
@@ -4613,6 +4868,7 @@
         snoozeCountdownInterval = null;
       }
       document.getElementById('emergencyBanner')?.classList.add('hidden');
+      document.getElementById('globalEmergencyModal')?.classList.add('hidden');
       showToast('Đã tắt chuông và rung cảnh báo.');
       renderMainTabContent();
     }
@@ -5526,10 +5782,26 @@ Bạn là một AI chatbot thực thụ và đa năng, phản hồi CỰC KỲ N
         });
       }
     } catch (e) {}
+    if (!document.getElementById('screenMain').classList.contains('hidden')) {
+      renderMainTabContent();
+    }
     // Nhận thông báo kích hoạt khẩn cấp trực tiếp từ Native Android (khi bung toàn màn hình khóa)
     window.onNativeEmergencyAlert = function(kind) {
       console.log('[Native Emergency Alert]', kind);
-      setMainTab('tracking');
+      const gTitle = document.getElementById('globalEmergencyTitle');
+      const gDesc = document.getElementById('globalEmergencyDesc');
+      if (gTitle) {
+        gTitle.textContent = kind === 'SOS' ? '🚨 BÁO ĐỘNG SOS TỪ THIẾT BỊ!' : '⚠️ PHÁT HIỆN TAI NẠN TÉ NGÃ!';
+      }
+      if (gDesc) {
+        gDesc.textContent = kind === 'SOS'
+          ? 'Người thân vừa bấm nút SOS khẩn cấp trên vòng đeo tay. Bấm nút bên dưới để xác nhận đã nhận thông tin và tắt chuông rung.'
+          : 'Hệ thống phát hiện người thân bị té ngã. Bấm nút bên dưới để xác nhận đã nhận thông tin và tắt chuông rung.';
+      }
+      document.getElementById('globalEmergencyModal')?.classList.remove('hidden');
+      if (!document.getElementById('screenMain')?.classList.contains('hidden')) {
+        setMainTab('tracking');
+      }
       const banner = document.getElementById('emergencyBanner');
       if (banner) {
         banner.classList.remove('hidden');
@@ -5540,7 +5812,7 @@ Bạn là một AI chatbot thực thụ và đa năng, phản hồi CỰC KỲ N
             : '⚠️ PHÁT HIỆN TAI NẠN TÉ NGÃ!';
         }
       }
-      playEmergencyAlarmSound();
+      isAlarmRinging = true;
       showToast(`🚨 KHẨN CẤP: ${kind === 'SOS' ? 'Nút SOS được bấm!' : 'Phát hiện người thân té ngã!'}`);
     };
   </script>

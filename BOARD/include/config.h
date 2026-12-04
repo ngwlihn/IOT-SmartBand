@@ -77,8 +77,10 @@ constexpr uint8_t WEIGHT_INACTIVITY = 10;
 constexpr uint8_t WEIGHT_HEART = 15;
 
 constexpr float CARDIAC_TACHYCARDIA_BPM = 105.0f;
+constexpr float CARDIAC_RESTING_TACHYCARDIA_BPM = 120.0f;
 constexpr float CARDIAC_BRADYCARDIA_BPM = 50.0f;
 constexpr float CARDIAC_HYPOXIA_SPO2 = 90.0f;
+constexpr uint32_t RESTING_CARDIAC_CRISIS_MS = 5000;
 
 constexpr size_t CALIBRATION_SAMPLES = 200;
 constexpr float CALIBRATION_MAX_LINEAR_G = 0.25f;

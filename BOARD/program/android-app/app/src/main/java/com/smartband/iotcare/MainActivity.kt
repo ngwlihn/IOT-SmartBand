@@ -118,6 +118,20 @@ class MainActivity : ComponentActivity() {
             release()
         }
         alertPlayer = null
+        try {
+            val vibrator = if (Build.VERSION.SDK_INT >= 31) {
+                getSystemService(android.os.VibratorManager::class.java).defaultVibrator
+            } else {
+                @Suppress("DEPRECATION")
+                getSystemService(VIBRATOR_SERVICE) as android.os.Vibrator
+            }
+            vibrator.cancel()
+        } catch (_: Exception) {}
+        try {
+            getSystemService(android.app.NotificationManager::class.java).cancel(2)
+        } catch (_: Exception) {}
+        intent?.removeExtra("is_emergency")
+        intent?.removeExtra("alert_type")
     }
 
     override fun onKeyDown(keyCode: Int, event: KeyEvent?): Boolean {
@@ -164,10 +178,37 @@ class MainActivity : ComponentActivity() {
         CookieManager.getInstance().setAcceptThirdPartyCookies(webView, true)
         webView.webViewClient = object : WebViewClient() {
             override fun shouldInterceptRequest(view: WebView, request: WebResourceRequest): WebResourceResponse? {
-                if (request.url.host == "127.0.0.1" && request.url.path == "/app-preview.html") {
-                    return WebResourceResponse("text/html", "UTF-8", assets.open("app-preview.html"))
+                if (request.url.host == "127.0.0.1") {
+                    val assetPath = (request.url.path ?: "").trimStart('/')
+                    if (assetPath.isNotEmpty()) {
+                        val mime = when {
+                            assetPath.endsWith(".html") -> "text/html"
+                            assetPath.endsWith(".js") -> "application/javascript"
+                            assetPath.endsWith(".css") -> "text/css"
+                            assetPath.endsWith(".woff2") -> "font/woff2"
+                            assetPath.endsWith(".woff") -> "font/woff"
+                            assetPath.endsWith(".ttf") -> "font/ttf"
+                            assetPath.endsWith(".png") -> "image/png"
+                            assetPath.endsWith(".jpg") || assetPath.endsWith(".jpeg") -> "image/jpeg"
+                            assetPath.endsWith(".svg") -> "image/svg+xml"
+                            else -> "application/octet-stream"
+                        }
+                        try {
+                            return WebResourceResponse(mime, "UTF-8", assets.open(assetPath))
+                        } catch (_: Exception) {
+                        }
+                    }
                 }
                 return super.shouldInterceptRequest(view, request)
+            }
+
+            override fun onPageFinished(view: WebView, url: String?) {
+                super.onPageFinished(view, url)
+                val kind = EmergencyAlertService.activeAlertKind
+                    ?: if (intent.getBooleanExtra("is_emergency", false)) intent.getStringExtra("alert_type") ?: "FALL" else null
+                if (kind != null) {
+                    view.evaluateJavascript("window.onNativeEmergencyAlert && window.onNativeEmergencyAlert('$kind')", null)
+                }
             }
         }
         webView.addJavascriptInterface(BleProvisionBridge(), "NativeBridge")
@@ -192,7 +233,10 @@ class MainActivity : ComponentActivity() {
 
         @JavascriptInterface
         fun stopEmergencyAlarm() {
-            startService(Intent(this@MainActivity, EmergencyAlertService::class.java).setAction(EmergencyAlertService.ACTION_STOP_ALARM))
+            EmergencyAlertService.forceStopAlarmNow()
+            runCatching {
+                startService(Intent(this@MainActivity, EmergencyAlertService::class.java).setAction(EmergencyAlertService.ACTION_STOP_ALARM))
+            }
             runOnUiThread {
                 stopEmergencyAlarmAudio()
             }
@@ -239,6 +283,17 @@ class MainActivity : ComponentActivity() {
                 }
                 val screen = org.json.JSONObject().put("line1", line1).put("line2", line2).put("line3", line3)
                 startBleScan(org.json.JSONObject().put("screen", screen).toString())
+            }
+        }
+
+        @JavascriptInterface
+        fun setKitPage(page: Int) {
+            runOnUiThread {
+                if (!hasBlePermission()) {
+                    ActivityCompat.requestPermissions(this@MainActivity, blePermissions(), 700)
+                    return@runOnUiThread
+                }
+                startBleScan(org.json.JSONObject().put("page", page).toString())
             }
         }
 
@@ -334,7 +389,7 @@ class MainActivity : ComponentActivity() {
             override fun onCharacteristicWrite(gatt: BluetoothGatt, characteristic: BluetoothGattCharacteristic, status: Int) {
                 runOnUiThread {
                     val result = if (status == BluetoothGatt.GATT_SUCCESS)
-                        "window.onBleProvisionResult(true,'Đã gửi cấu hình; chờ kit khởi động lại')"
+                        "window.onBleProvisionResult(true,'Đã gửi cấu hình thành công đến Smartband!')"
                     else "window.onBleProvisionResult(false,'Ghi cấu hình BLE thất bại')"
                     webView?.evaluateJavascript(result, null)
                 }
